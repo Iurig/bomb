@@ -1,0 +1,10 @@
+[package]
+name = "bomb-sdk"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "bomb"
+
+[dependencies]
+rand_chacha = { version = "0.9", default-features = false }

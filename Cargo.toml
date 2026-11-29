@@ -1,0 +1,5 @@
+[workspace]
+members = ["crates/*", "modules/*"]
+default-members = ["crates/*"]
+exclude = ["firmware"]
+resolver = "3"
