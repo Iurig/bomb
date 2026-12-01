@@ -1,6 +1,6 @@
 use crate::hardware::{Hardware, State};
-use crate::rules::{Rules, SwitchState, random_state};
-use bomb::{Context, ModuleEvent, Rngs};
+use crate::rules::{Rules, SwitchState};
+use bomb::{Context, IteratorRandom, ModuleEvent, Rng};
 
 pub struct Switches {
     rules: Rules,
@@ -8,17 +8,18 @@ pub struct Switches {
 }
 
 impl bomb::Module for Switches {
+    type Rules = Rules;
     type State = State;
     type Hardware = Hardware;
 
-    fn new(mut rngs: Rngs, state: &mut State) -> Self {
-        let rules = Rules::new(&mut rngs.rules);
-        state.target = loop {
-            let candidate = random_state(&mut rngs.puzzle);
-            if state.switches != candidate && !rules.is_invalid(candidate) {
-                break candidate;
-            }
-        };
+    fn rules(rng: &mut Rng) -> Rules {
+        Rules::new(rng)
+    }
+    fn new(rules: Rules, mut rng: Rng, state: &mut State) -> Self {
+        state.target = rules
+            .target_candidates(state.switches)
+            .choose(&mut rng)
+            .expect("there is another valid state other than the initial state");
         Self {
             rules,
             switches: state.switches,
@@ -32,7 +33,7 @@ impl bomb::Module for Switches {
         if state.switches == state.target {
             return ModuleEvent::Solved;
         }
-        if self.rules.is_invalid(state.switches) {
+        if !self.rules.permits_state(state.switches) {
             return ModuleEvent::Strike;
         }
         ModuleEvent::Nothing
@@ -42,24 +43,63 @@ impl bomb::Module for Switches {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bomb::{Module, Rngs, Seeds};
+    use bomb::{Module, Rng, SeedableRng};
 
-    /// Creates the module the same way the SDK does.
-    fn setup(seeds: Seeds) -> (Switches, State) {
+    fn setup(rules: Rules, initial_state: SwitchState) -> (Switches, State) {
         let mut state = State::default();
-        let switches = Switches::new(Rngs::from(seeds), &mut state);
+        state.switches = initial_state;
+        let switches = Switches::new(rules, Rng::seed_from_u64(0), &mut state);
         (switches, state)
     }
 
     #[test]
-    fn nothing_happens_without_input() {
-        let (mut switches, mut state) = setup(Seeds {
-            rules: 0,
-            puzzle: 0,
-        });
-
+    fn no_strike_when_starting_on_invalid_state() {
+        let rules = Switches::rules(&mut Rng::seed_from_u64(0));
+        let initial_state = rules.invalid_states[0];
+        let (mut switches, mut state) = setup(rules, initial_state);
         let event = switches.update(Context::default(), &mut state);
+        assert_eq!(event, ModuleEvent::Nothing);
+    }
 
+    #[test]
+    fn strike_when_moved_to_invalid_state() {
+        let rules = Switches::rules(&mut Rng::seed_from_u64(0));
+        let initial_state = rules
+            .target_candidates(rules.invalid_states[0])
+            .next()
+            .expect("there are valid states");
+        let invalid_state = rules.invalid_states[0];
+        let (mut switches, mut state) = setup(rules, initial_state);
+        state.switches = invalid_state;
+        let event = switches.update(Context::default(), &mut state);
+        assert_eq!(event, ModuleEvent::Strike);
+    }
+
+    #[test]
+    fn solved_when_target_state_is_reached() {
+        let rules = Switches::rules(&mut Rng::seed_from_u64(0));
+        let (mut switches, mut state) = setup(rules, SwitchState::default());
+        state.switches = state.target;
+        let event = switches.update(Context::default(), &mut state);
+        assert_eq!(event, ModuleEvent::Solved);
+    }
+
+    #[test]
+    fn nothing_happens_when_not_invalid_and_not_target() {
+        let rules = Switches::rules(&mut Rng::seed_from_u64(0));
+        let invalid_state = rules.invalid_states[0];
+        let initial_state = rules
+            .target_candidates(invalid_state)
+            .next()
+            .expect("there are valid states");
+        let target = rules
+            .target_candidates(initial_state)
+            .next()
+            .expect("there are multiple valid states");
+        let (mut switches, mut state) = setup(rules, invalid_state);
+        state.switches = initial_state;
+        state.target = target;
+        let event = switches.update(Context::default(), &mut state);
         assert_eq!(event, ModuleEvent::Nothing);
     }
 }

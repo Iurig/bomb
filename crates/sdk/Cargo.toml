@@ -7,4 +7,5 @@ edition = "2024"
 name = "bomb"
 
 [dependencies]
+rand = { version = "0.9", default-features = false }
 rand_chacha = { version = "0.9", default-features = false }

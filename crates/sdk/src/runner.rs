@@ -11,9 +11,11 @@ impl<M: Module> Runner<M> {
     pub fn new(seeds: Seeds) -> Self {
         let mut state = M::State::default();
         let mut hardware = M::Hardware::new();
+        let Rngs { mut rules, puzzle } = Rngs::from(seeds);
+        let rules = M::rules(&mut rules);
 
         hardware.read(&mut state);
-        let module = M::new(Rngs::from(seeds), &mut state);
+        let module = M::new(rules, puzzle, &mut state);
         hardware.write(&mut state);
 
         Self {

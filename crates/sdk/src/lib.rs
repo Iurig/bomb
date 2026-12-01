@@ -6,6 +6,7 @@ mod runner;
 mod types;
 
 pub use module::{Hardware, Module};
+pub use rand::seq::{IteratorRandom, SliceRandom};
 pub use rand_chacha::ChaCha8Rng as Rng;
 pub use rand_chacha::rand_core::{RngCore, SeedableRng};
 pub use runner::{Instance, Runner};

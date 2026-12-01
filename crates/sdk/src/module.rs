@@ -1,4 +1,4 @@
-use crate::{Context, ModuleEvent, Rngs};
+use crate::{Context, ModuleEvent, Rng};
 
 pub trait Hardware<State> {
     fn new() -> Self;
@@ -7,9 +7,11 @@ pub trait Hardware<State> {
 }
 
 pub trait Module {
+    type Rules;
     type State: Default;
     type Hardware: Hardware<Self::State>;
 
-    fn new(rngs: Rngs, state: &mut Self::State) -> Self;
+    fn rules(rng: &mut Rng) -> Self::Rules;
+    fn new(rules: Self::Rules, rng: Rng, state: &mut Self::State) -> Self;
     fn update(&mut self, ctx: Context, state: &mut Self::State) -> ModuleEvent;
 }
