@@ -129,7 +129,7 @@ mod tests {
     fn is_solvable_detects_partitions() {
         let rules = rules_from_invalid_state(UNSOLVABLE);
         let solvable = rules.is_solvable();
-        assert_eq!(solvable, false);
+        assert!(!solvable);
     }
 
     #[test]

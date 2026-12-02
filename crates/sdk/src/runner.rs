@@ -16,7 +16,7 @@ impl<M: Module> Runner<M> {
 
         hardware.read(&mut state);
         let module = M::new(rules, puzzle, &mut state);
-        hardware.write(&mut state);
+        hardware.write(&state);
 
         Self {
             module,
@@ -31,7 +31,7 @@ impl<M: Module> Runner<M> {
 
         self.hardware.read(&mut self.state);
         let event = self.module.update(ctx, &mut self.state);
-        self.hardware.write(&mut self.state);
+        self.hardware.write(&self.state);
 
         match event {
             ModuleEvent::Nothing => {}
