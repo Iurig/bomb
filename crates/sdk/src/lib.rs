@@ -1,10 +1,12 @@
 #![no_std]
 
 mod host;
+mod i2c;
 mod module;
 mod runner;
 mod types;
 
+pub use i2c::{Bus, BusError};
 pub use module::{Hardware, Module};
 pub use rand::seq::{IteratorRandom, SliceRandom};
 pub use rand_chacha::ChaCha8Rng as Rng;

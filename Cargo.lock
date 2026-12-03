@@ -35,6 +35,7 @@ dependencies = [
 name = "bomb-sdk"
 version = "0.1.0"
 dependencies = [
+ "embedded-hal",
  "rand",
  "rand_chacha",
 ]
@@ -233,6 +234,7 @@ dependencies = [
 name = "switches"
 version = "0.1.0"
 dependencies = [
+ "bomb-drivers",
  "bomb-sdk",
 ]
 
