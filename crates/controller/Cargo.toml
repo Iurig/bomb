@@ -8,3 +8,6 @@ publish = false
 anyhow = "1.0.105"
 wasmi = "2.0.3"
 sdk = { package = "bomb-sdk", path = "../sdk" }
+
+[lints]
+workspace = true

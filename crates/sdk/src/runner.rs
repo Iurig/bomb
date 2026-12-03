@@ -16,7 +16,7 @@ impl<M: Module> Runner<M> {
 
         hardware.read(&mut state);
         let module = M::new(rules, puzzle, &mut state);
-        hardware.write(&mut state);
+        hardware.write(&state);
 
         Self {
             module,
@@ -31,7 +31,7 @@ impl<M: Module> Runner<M> {
 
         self.hardware.read(&mut self.state);
         let event = self.module.update(ctx, &mut self.state);
-        self.hardware.write(&mut self.state);
+        self.hardware.write(&self.state);
 
         match event {
             ModuleEvent::Nothing => {}
@@ -42,6 +42,12 @@ impl<M: Module> Runner<M> {
 }
 
 pub struct Instance<M: Module>(UnsafeCell<Option<Runner<M>>>);
+
+impl<M: Module> Default for Instance<M> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 unsafe impl<M: Module> Sync for Instance<M> {}
 

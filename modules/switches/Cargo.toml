@@ -9,3 +9,6 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 bomb = { package = "bomb-sdk", path = "../../crates/sdk" }
+
+[lints]
+workspace = true
