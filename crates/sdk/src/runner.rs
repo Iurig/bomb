@@ -1,4 +1,4 @@
-use crate::{Context, Hardware, Module, ModuleEvent, Rngs, Seeds, host};
+use crate::{Context, Hardware, Module, ModuleEvent, Rng, SeedableRng, Seeds, host};
 use core::cell::UnsafeCell;
 
 pub struct Runner<M: Module> {
@@ -11,11 +11,13 @@ impl<M: Module> Runner<M> {
     pub fn new(seeds: Seeds) -> Self {
         let mut state = M::State::default();
         let mut hardware = M::Hardware::new();
-        let Rngs { mut rules, puzzle } = Rngs::from(seeds);
-        let rules = M::rules(&mut rules);
+        let mut rules_rng = Rng::seed_from_u64(seeds.rules);
+        let puzzle_rng = Rng::seed_from_u64(seeds.puzzle);
+
+        let rules = M::rules(&mut rules_rng);
 
         hardware.read(&mut state);
-        let module = M::new(rules, puzzle, &mut state);
+        let module = M::new(rules, puzzle_rng, &mut state);
         hardware.write(&state);
 
         Self {
