@@ -46,8 +46,10 @@ mod tests {
     use bomb::{Module, Rng, SeedableRng};
 
     fn setup(rules: Rules, initial_state: SwitchState) -> (Switches, State) {
-        let mut state = State::default();
-        state.switches = initial_state;
+        let mut state = State {
+            switches: initial_state,
+            ..Default::default()
+        };
         let switches = Switches::new(rules, Rng::seed_from_u64(0), &mut state);
         (switches, state)
     }

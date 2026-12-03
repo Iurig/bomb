@@ -9,10 +9,10 @@ pub struct SystemClock {
 }
 
 impl SystemClock {
-    pub fn new() -> Self {
-        return Self {
+    pub fn now() -> Self {
+        Self {
             start: Instant::now(),
-        };
+        }
     }
 }
 

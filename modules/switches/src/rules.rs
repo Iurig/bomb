@@ -78,6 +78,7 @@ impl Rules {
         let valid_state = self.valid_states[0];
         let mut reached: u32 = 1 << usize::from(valid_state);
         for _ in 0..32 {
+            #[expect(clippy::needless_range_loop)]
             for i in 0..32 {
                 if reached & (1 << i) != 0 {
                     reached |= valid_neighbors[i];
@@ -129,7 +130,7 @@ mod tests {
     fn is_solvable_detects_partitions() {
         let rules = rules_from_invalid_state(UNSOLVABLE);
         let solvable = rules.is_solvable();
-        assert_eq!(solvable, false);
+        assert!(!solvable);
     }
 
     #[test]

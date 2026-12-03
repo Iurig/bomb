@@ -10,3 +10,6 @@ name = "bomb"
 embedded-hal = "1"
 rand = { version = "0.9", default-features = false }
 rand_chacha = { version = "0.9", default-features = false }
+
+[lints]
+workspace = true
