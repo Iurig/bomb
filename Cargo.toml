@@ -5,5 +5,3 @@ exclude = ["firmware"]
 resolver = "3"
 
 [workspace.lints.clippy]
-needless_range_loop = "allow"
-new_without_default = "allow"

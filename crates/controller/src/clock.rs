@@ -9,6 +9,10 @@ pub struct SystemClock {
 }
 
 impl SystemClock {
+    #[expect(
+        clippy::new_without_default,
+        reason = "`new` creates a value referencing the current moment, not a default value"
+    )]
     pub fn new() -> Self {
         Self {
             start: Instant::now(),

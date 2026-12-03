@@ -43,6 +43,12 @@ impl<M: Module> Runner<M> {
 
 pub struct Instance<M: Module>(UnsafeCell<Option<Runner<M>>>);
 
+impl<M: Module> Default for Instance<M> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 unsafe impl<M: Module> Sync for Instance<M> {}
 
 impl<M: Module> Instance<M> {
