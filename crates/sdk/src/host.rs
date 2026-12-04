@@ -10,7 +10,9 @@ unsafe extern "C" {
 pub unsafe fn now_ms() -> u64 {
     0
 }
+
 #[cfg(not(target_arch = "wasm32"))]
 pub unsafe fn strike() {}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub unsafe fn solved() {}

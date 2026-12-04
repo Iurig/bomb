@@ -24,6 +24,7 @@ impl<M: Module> Runner<M> {
             state,
         }
     }
+
     pub fn tick(&mut self) {
         let ctx = Context {
             now_ms: unsafe { host::now_ms() },
