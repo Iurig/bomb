@@ -1,13 +1,10 @@
-use crate::{
-    Context, Hardware, Module, ModuleEvent, Rngs, Seeds,
-    host::{ControllerHost, Host},
-};
+use crate::{Context, ControllerHost, Hardware, Host, Module, ModuleEvent, Rngs, Seeds};
 
 pub struct Runner<M: Module, H: Host = ControllerHost> {
-    module: M,
-    hardware: M::Hardware,
-    state: M::State,
-    host: H,
+    pub(crate) module: M,
+    pub(crate) host: H,
+    pub(crate) hardware: M::Hardware,
+    pub(crate) state: M::State,
 }
 
 impl<M: Module, H: Host> Runner<M, H> {
@@ -48,91 +45,16 @@ impl<M: Module, H: Host> Runner<M, H> {
 
 #[cfg(test)]
 mod tests {
-    use rand::{RngCore, SeedableRng};
-
     use super::*;
-    use crate::Rng;
+    use crate::{
+        Rng, RngCore, SeedableRng,
+        testing::{MockHost, MockModule},
+    };
 
     const SEEDS: Seeds = Seeds {
         rules: 0,
         puzzle: 1,
     };
-
-    #[derive(Default)]
-    struct MockHost {
-        now_ms: u64,
-        strikes: u32,
-        solves: u32,
-    }
-
-    #[derive(Default)]
-    struct MockState {
-        event: ModuleEvent,
-        ctx: Context,
-        input: u32,
-        output: u32,
-    }
-
-    #[derive(Default)]
-    struct MockHardware {
-        read: u32,
-        written: u32,
-    }
-
-    impl Hardware<MockState> for MockHardware {
-        fn new() -> Self {
-            MockHardware::default()
-        }
-
-        fn read(&mut self, state: &mut MockState) {
-            self.read = state.input;
-        }
-
-        fn write(&mut self, state: &MockState) {
-            self.written = state.output;
-        }
-    }
-
-    struct MockModule {
-        rules_first_rng: u64,
-        puzzle_first_rng: u64,
-    }
-
-    impl Module for MockModule {
-        type Rules = u64;
-        type State = MockState;
-        type Hardware = MockHardware;
-
-        fn rules(rng: &mut Rng) -> Self::Rules {
-            rng.next_u64()
-        }
-
-        fn new(rules: Self::Rules, mut rng: Rng, state: &mut Self::State) -> Self {
-            state.output = state.input + 1;
-            Self {
-                rules_first_rng: rules,
-                puzzle_first_rng: rng.next_u64(),
-            }
-        }
-
-        fn update(&mut self, ctx: Context, state: &mut Self::State) -> ModuleEvent {
-            state.output = state.input + 1;
-            state.ctx = ctx;
-            state.event
-        }
-    }
-
-    impl Host for MockHost {
-        fn now_ms(&self) -> u64 {
-            self.now_ms
-        }
-        fn strike(&mut self) {
-            self.strikes += 1;
-        }
-        fn solved(&mut self) {
-            self.solves += 1;
-        }
-    }
 
     #[test]
     fn module_events_reports_correctly() {
