@@ -17,12 +17,17 @@ pub struct ControllerHost;
 
 #[cfg(target_arch = "wasm32")]
 impl Host for ControllerHost {
+    #[mutants::skip]
     fn now_ms(&self) -> u64 {
         unsafe { now_ms() }
     }
+
+    #[mutants::skip]
     fn strike(&mut self) {
         unsafe { strike() }
     }
+
+    #[mutants::skip]
     fn solved(&mut self) {
         unsafe { solved() }
     }
