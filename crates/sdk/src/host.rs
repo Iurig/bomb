@@ -6,11 +6,63 @@ unsafe extern "C" {
     pub fn solved();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
-pub unsafe fn now_ms() -> u64 {
-    0
+pub trait Host {
+    fn now_ms(&self) -> u64;
+    fn strike(&mut self);
+    fn solved(&mut self);
 }
+
+#[derive(Default)]
+pub struct ControllerHost;
+
+#[cfg(target_arch = "wasm32")]
+impl Host for ControllerHost {
+    fn now_ms(&self) -> u64 {
+        unsafe { now_ms() }
+    }
+    fn strike(&mut self) {
+        unsafe { strike() }
+    }
+    fn solved(&mut self) {
+        unsafe { solved() }
+    }
+}
+
 #[cfg(not(target_arch = "wasm32"))]
-pub unsafe fn strike() {}
+const NO_CONTROLLER_ERR: &str = "controller host not available in native builds";
+
 #[cfg(not(target_arch = "wasm32"))]
-pub unsafe fn solved() {}
+impl Host for ControllerHost {
+    fn now_ms(&self) -> u64 {
+        panic!("{NO_CONTROLLER_ERR}")
+    }
+    fn strike(&mut self) {
+        panic!("{NO_CONTROLLER_ERR}")
+    }
+    fn solved(&mut self) {
+        panic!("{NO_CONTROLLER_ERR}")
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[should_panic(expected = "host not available")]
+    fn native_now_ms_panics() {
+        ControllerHost.now_ms();
+    }
+
+    #[test]
+    #[should_panic(expected = "host not available")]
+    fn native_strike_panics() {
+        ControllerHost.strike();
+    }
+
+    #[test]
+    #[should_panic(expected = "host not available")]
+    fn native_solved_panics() {
+        ControllerHost.solved();
+    }
+}

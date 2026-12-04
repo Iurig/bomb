@@ -15,6 +15,7 @@ impl bomb::Module for Switches {
     fn rules(rng: &mut Rng) -> Rules {
         Rules::new(rng)
     }
+
     fn new(rules: Rules, mut rng: Rng, state: &mut State) -> Self {
         state.target = rules
             .target_candidates(state.switches)
@@ -25,6 +26,7 @@ impl bomb::Module for Switches {
             switches: state.switches,
         }
     }
+
     fn update(&mut self, _ctx: Context, state: &mut State) -> ModuleEvent {
         if self.switches == state.switches {
             return ModuleEvent::Nothing;
