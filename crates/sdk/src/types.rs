@@ -1,9 +1,9 @@
-#[derive(Default, Copy, Clone)]
+#[derive(Debug, Default, PartialEq, Clone, Copy)]
 pub struct Context {
     pub now_ms: u64,
 }
 
-#[derive(Debug, Default, PartialEq)]
+#[derive(Debug, Default, PartialEq, Clone, Copy)]
 pub enum ModuleEvent {
     #[default]
     Nothing,

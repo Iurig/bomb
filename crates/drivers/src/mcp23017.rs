@@ -8,6 +8,7 @@
 use embedded_hal::i2c::I2c;
 
 /// Registers in ``IOCON.BANK = 0`.
+#[derive(Clone, Copy)]
 #[repr(u8)]
 enum Register {
     /// Pin direction register: 1 = input, 0 = output.
@@ -23,6 +24,7 @@ enum Register {
 const PIN7: u8 = 1 << 7;
 
 /// Chip's 8-bit ports.
+#[derive(Clone, Copy)]
 pub enum Port {
     A,
     B,
@@ -30,7 +32,7 @@ pub enum Port {
 
 impl Register {
     /// The register's address for a port. Port A register addresses are always followed by the port B equivalent when `IOCON.BANK = 0`.
-    fn address(self, port: &Port) -> u8 {
+    fn address(self, port: Port) -> u8 {
         match port {
             Port::A => self as u8,
             Port::B => self as u8 + 1,
@@ -89,7 +91,7 @@ impl<Bus: I2c> Chip<Bus> {
     fn read_register(&mut self, register: Register, port: Port) -> Result<u8, Bus::Error> {
         let mut buffer = [0];
         self.bus
-            .write_read(self.address, &[register.address(&port)], &mut buffer)?;
+            .write_read(self.address, &[register.address(port)], &mut buffer)?;
         Ok(buffer[0])
     }
 
@@ -100,7 +102,7 @@ impl<Bus: I2c> Chip<Bus> {
         value: u8,
     ) -> Result<(), Bus::Error> {
         self.bus
-            .write(self.address, &[register.address(&port), value])
+            .write(self.address, &[register.address(port), value])
     }
 }
 
@@ -135,12 +137,8 @@ mod tests {
 
     #[test]
     fn set_outputs_writes_to_iodir_inverted() {
-        let port = Port::B;
-        let mut bus = Mock::new(&[Transaction::write(
-            ADDRESS,
-            vec![Register::Iodir.address(&port), 0b01100000],
-        )]);
-        let _ = Chip::new(bus.clone(), ADDRESS).set_outputs(port, 0b10011111);
+        let mut bus = Mock::new(&[Transaction::write(ADDRESS, vec![0x01, 0b01100000])]);
+        let _ = Chip::new(bus.clone(), ADDRESS).set_outputs(Port::B, 0b10011111);
         bus.done();
     }
 
@@ -152,51 +150,38 @@ mod tests {
 
     #[test]
     fn set_pullups_writes_to_gppu() {
-        let port = Port::B;
-        let mut bus = Mock::new(&[Transaction::write(
-            ADDRESS,
-            vec![Register::Gppu.address(&port), 0b01100000],
-        )]);
-        let _ = Chip::new(bus.clone(), ADDRESS).set_pullups(port, 0b01100000);
+        let mut bus = Mock::new(&[Transaction::write(ADDRESS, vec![0x0D, 0b01100000])]);
+        let _ = Chip::new(bus.clone(), ADDRESS).set_pullups(Port::B, 0b01100000);
         bus.done();
     }
 
     #[test]
     fn read_reads_from_gpio() {
-        let port = Port::A;
         let mut bus = Mock::new(&[Transaction::write_read(
             ADDRESS,
-            vec![Register::Gpio.address(&port)],
+            vec![0x12],
             vec![0b01100110],
         )]);
-        let value = Chip::new(bus.clone(), ADDRESS).read(port).unwrap();
+        let value = Chip::new(bus.clone(), ADDRESS).read(Port::A).unwrap();
         assert_eq!(value, 0b01100110);
         bus.done();
     }
 
     #[test]
     fn write_writes_to_gpio() {
-        let port = Port::A;
-        let mut bus = Mock::new(&[Transaction::write(
-            ADDRESS,
-            vec![Register::Gpio.address(&port), 0b01100110],
-        )]);
+        let mut bus = Mock::new(&[Transaction::write(ADDRESS, vec![0x12, 0b01100110])]);
         Chip::new(bus.clone(), ADDRESS)
-            .write(port, 0b01100110)
+            .write(Port::A, 0b01100110)
             .unwrap();
         bus.done();
     }
 
     #[test]
     fn read_returns_bus_errors() {
-        let port = Port::A;
-        let mut bus = Mock::new(&[Transaction::write_read(
-            ADDRESS,
-            vec![Register::Gpio.address(&port)],
-            vec![0],
-        )
-        .with_error(ErrorKind::Other)]);
-        let result = Chip::new(bus.clone(), ADDRESS).read(port);
+        let mut bus = Mock::new(&[
+            Transaction::write_read(ADDRESS, vec![0x13], vec![0]).with_error(ErrorKind::Other)
+        ]);
+        let result = Chip::new(bus.clone(), ADDRESS).read(Port::B);
         assert_eq!(result, Err(ErrorKind::Other));
         bus.done();
     }
