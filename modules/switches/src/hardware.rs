@@ -49,7 +49,7 @@ fn ports(state: &State) -> (u8, u8) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bomb::Hardware as _;
+    use bomb::{ErrorKind, Hardware as _};
     use embedded_hal_mock::eh1::i2c::{Mock, Transaction};
 
     fn hardware(bus: &Mock) -> Hardware<Mock> {
@@ -79,6 +79,34 @@ mod tests {
         let mut state = State::default();
         hardware(&bus).read(&mut state);
         assert_eq!(state.switches, SwitchState::from(0b00100usize));
+        bus.done();
+    }
+
+    #[test]
+    fn failed_read_keeps_last_switches() {
+        let mut bus = Mock::new(&[
+            Transaction::write_read(ADDRESS, vec![0x12], vec![0]).with_error(ErrorKind::Other)
+        ]);
+        let mut state = State {
+            switches: SwitchState::from(0b10101usize),
+            ..Default::default()
+        };
+        hardware(&bus).read(&mut state);
+        assert_eq!(state.switches, SwitchState::from(0b10101usize));
+        bus.done();
+    }
+
+    #[test]
+    fn writes_state_correctly() {
+        let mut bus = Mock::new(&[
+            Transaction::write(ADDRESS, vec![0x12, 0b010_00000]),
+            Transaction::write(ADDRESS, vec![0x13, 0b010_01101]),
+        ]);
+        let state = State {
+            target: SwitchState::from(0b01101usize),
+            ..State::default()
+        };
+        hardware(&bus).write(&state);
         bus.done();
     }
 }
