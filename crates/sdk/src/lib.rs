@@ -8,6 +8,7 @@ mod module;
 mod runner;
 mod types;
 
+pub use embedded_hal::i2c::{ErrorKind, I2c};
 pub use host::{ControllerHost, Host};
 pub use i2c::{Bus, BusError};
 pub use instance::Instance;

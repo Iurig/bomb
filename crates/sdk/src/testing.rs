@@ -21,8 +21,8 @@ pub(crate) struct MockHardware {
     pub(crate) written: u32,
 }
 
-impl Hardware<MockState> for MockHardware {
-    fn new() -> Self {
+impl Hardware<MockState, Bus> for MockHardware {
+    fn new(_: Bus) -> Self {
         MockHardware::default()
     }
 

@@ -1,5 +1,5 @@
 use crate::{
-    Context, ControllerHost, Hardware, Host, Module, ModuleEvent, Rng, SeedableRng, Seeds,
+    Bus, Context, ControllerHost, Hardware, Host, Module, ModuleEvent, Rng, SeedableRng, Seeds,
 };
 
 pub struct Runner<M: Module, H: Host = ControllerHost> {
@@ -12,7 +12,7 @@ pub struct Runner<M: Module, H: Host = ControllerHost> {
 impl<M: Module, H: Host> Runner<M, H> {
     pub fn new(host: H, seeds: Seeds) -> Self {
         let mut state = M::State::default();
-        let mut hardware = M::Hardware::new();
+        let mut hardware = M::Hardware::new(Bus);
         let mut rules_rng = Rng::seed_from_u64(seeds.rules);
         let puzzle_rng = Rng::seed_from_u64(seeds.puzzle);
 

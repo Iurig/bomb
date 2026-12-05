@@ -11,5 +11,8 @@ crate-type = ["cdylib", "rlib"]
 bomb = { package = "bomb-sdk", path = "../../crates/sdk" }
 drivers = { package = "bomb-drivers", path = "../../crates/drivers" }
 
+[dev-dependencies]
+embedded-hal-mock.workspace = true
+
 [lints]
 workspace = true
